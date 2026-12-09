@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Unregistered.baraxolka.chelny</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ЭКРАН 18+ -->
+<div class="age-gate" id="ageGate">
+  <div class="meme-container">
+    <img src="meme.png" alt="Meme" onerror="this.style.display='none'">
+  </div>
+  <h1 class="age-title">Вам есть 18 лет?</h1>
+  <p class="age-sub">Продажа никотинсодержащей продукции лицам младше 18 лет запрещена.</p>
+  <div class="age-buttons">
+    <button class="age-btn yes" id="ageYes">Да, мне есть 18</button>
+    <button class="age-btn no" id="ageNo">Нет, я младше</button>
+  </div>
+</div>
+
+<!-- ЭКРАН БЛОКИРОВКИ -->
+<div class="age-blocked" id="ageBlocked">
+  <h1 class="blocked-title">ВХОД ЗАПРЕЩЕН</h1>
+  <p class="blocked-text">Как исполнится 18, возвращайся, мы будем ждать тебя.</p>
+</div>
+
+<!-- ОСНОВНОЙ ИНТЕРФЕЙС -->
+<div class="app-container" id="app">
+  <header class="header">
+    <h1>Unregistered.baraxolka.chelny</h1>
+    <button class="faq-btn" id="faqBtn">ЧаВо</button>
+  </header>
+
+  <div class="filters">
+    <button class="filter-btn active">Все</button>
+    <button class="filter-btn">Подики</button>
+    <button class="filter-btn">Одноразки</button>
+    <button class="filter-btn">Жижа</button>
+  </div>
+
+  <!-- Сюда app.js будет вставлять карточки -->
+  <div class="list" id="list">
+    <div style="text-align:center; color:#888; padding:20px;">Загрузка...</div>
+  </div>
+</div>
+
+<!-- МОДАЛЬНОЕ ОКНО FAQ -->
+<div class="faq-modal" id="faqModal">
+  <div class="faq-content">
+    <button class="faq-close" id="faqClose">✕</button>
+    <h2>ЧаВо (FAQ)</h2>
+    
+    <div class="faq-section">
+      <h3>Состояние товаров</h3>
+      <ul class="faq-list">
+        <li><strong>FN (Factory New):</strong> Идеальный внешний вид, вещь без единой царапины или в родной коробке.</li>
+        <li><strong>MW (Minimal Wear):</strong> Почти новая вещь. Есть микро-потертости, но они незаметны с расстояния.</li>
+        <li><strong>FT (Field-Tested):</strong> Заметные царапины и потертости на углах, крупных деталях. Самый частый вариант.</li>
+        <li><strong>WW (Well-Worn):</strong> Сильно облезлая вещь, крупные царапины и первые пятна чистого металла.</li>
+        <li><strong>BS (Battle-Scarred):</strong> Вещь местами стерта до металла, на корпусе много царапин и вмятин.</li>
+      </ul>
+    </div>
+
+    <div class="faq-section">
+      <h3>Дисклеймер</h3>
+      <p>Мы не занимаемся продажей никотина. Все это — лишь демонстрация.</p>
+      <p>Сайт создан исключительно в ознакомительных целях.</p>
+    </div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
