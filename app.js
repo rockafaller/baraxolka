@@ -17,56 +17,74 @@ async function loadData() {
     const json = JSON.parse(text.match(/setResponse\(([\s\S]*)\)/)[1]);
     const rows = json.table.rows;
 
+    // Пропускаем первую строку (шапку), если в ней написаны буквы 'n', 'd' и т.д.
     items = rows.map((r) => {
       const i = Number(r.c?.[0]?.v ?? 0);
-      const n = String(r.c?.[1]?.v ?? '');
-      const d = String(r.c?.[2]?.v ?? '0');
-      const p = Number(r.c?.[3]?.v ?? 0);
-      const c = Number(r.c?.[4]?.v ?? 0);
-      const un = String(r.c?.[5]?.v ?? '').replace('@', '');
-      const a = Number(r.c?.[6]?.v ?? 0);
-      const s = Number(r.c?.[7]?.v ?? 0);
+      const n = String(r.c?.[1]?.v ?? '').trim(); // Название
+      const d = String(r.c?.[2]?.v ?? '0').trim(); // Описание
+      const p = Number(r.c?.[3]?.v ?? 0); // Цена
+      const c = Number(r.c?.[4]?.v ?? 0); // Категория
+      const un = String(r.c?.[5]?.v ?? '').replace('@', '').trim(); // Юзер
+      const a = Number(r.c?.[6]?.v ?? 0); // Реклама
+      const s = Number(r.c?.[7]?.v ?? 0); // Состояние
 
-      const descText = (d === '0' || d === '') ? 'Описание отсутствует' : d;
-      const priceText = (p === 0) ? 'Цена не указана' : new Intl.NumberFormat('ru-RU').format(p) + ' ₽';
+      return { id: i, n, d, p, c, un, a, s };
+    })
+    // ЖЕСТКИЙ ФИЛЬТР: Выкидываем строку, если название пустое ИЛИ название это буква 'n' (шапка)
+    // А также выкидываем, если цена - это не число (NaN)
+    .filter(item => item.n !== '' && item.n.toLowerCase() !== 'n' && !isNaN(item.p) && item.n !== 'undefined');
+
+    // Если после фильтрации ничего не осталось, значит таблица пустая
+    if (items.length === 0) {
+      showEmptyState();
+      return;
+    }
+
+    // Форматируем данные для отрисовки
+    const formattedItems = items.map(item => {
+      const descText = (item.d === '0' || item.d === '') ? 'Описание отсутствует' : item.d;
+      const priceText = (item.p === 0) ? 'Цена не указана' : new Intl.NumberFormat('ru-RU').format(item.p) + ' ₽';
       
       let catName = '';
       let catClass = '';
-      if (c === 1) { catName = 'Подик'; catClass = 'badge-pod'; }
-      else if (c === 2) { catName = 'Одноразка'; catClass = 'badge-dispo'; }
-      else if (c === 3) { catName = 'Жижа'; catClass = 'badge-liquid'; }
+      if (item.c === 1) { catName = 'Подик'; catClass = 'badge-pod'; }
+      else if (item.c === 2) { catName = 'Одноразка'; catClass = 'badge-dispo'; }
+      else if (item.c === 3) { catName = 'Жижа'; catClass = 'badge-liquid'; }
 
       let stateText = '';
       let stateClass = '';
       let stateCardClass = '';
-      if (s === 1) { stateText = 'FN'; stateClass = 'state-fn'; stateCardClass = 'state-fn-card'; }
-      else if (s === 2) { stateText = 'MW'; stateClass = 'state-mw'; stateCardClass = 'state-mw-card'; }
-      else if (s === 3) { stateText = 'FT'; stateClass = 'state-ft'; stateCardClass = 'state-ft-card'; }
-      else if (s === 4) { stateText = 'WW'; stateClass = 'state-ww'; stateCardClass = 'state-ww-card'; }
-      else if (s === 5) { stateText = 'BS'; stateClass = 'state-bs'; stateCardClass = 'state-bs-card'; }
+      if (item.s === 1) { stateText = 'FN'; stateClass = 'state-fn'; stateCardClass = 'state-fn-card'; }
+      else if (item.s === 2) { stateText = 'MW'; stateClass = 'state-mw'; stateCardClass = 'state-mw-card'; }
+      else if (item.s === 3) { stateText = 'FT'; stateClass = 'state-ft'; stateCardClass = 'state-ft-card'; }
+      else if (item.s === 4) { stateText = 'WW'; stateClass = 'state-ww'; stateCardClass = 'state-ww-card'; }
+      else if (item.s === 5) { stateText = 'BS'; stateClass = 'state-bs'; stateCardClass = 'state-bs-card'; }
 
-      return { id: i, n, descText, priceText, catName, catClass, un, isAd: a === 1, stateText, stateClass, stateCardClass, category: c };
-    }).filter(item => item.n !== '');
+      return { ...item, descText, priceText, catName, catClass, stateText, stateClass, stateCardClass };
+    });
 
+    // Сохраняем отформатированные данные
+    window.allItems = formattedItems; 
     filterData();
+
   } catch (e) {
     console.error(e);
-    // Если ошибка загрузки, тоже показываем гифку
     showEmptyState();
   }
 }
 
 function filterData() {
+  if (!window.allItems) return;
+
   if (currentCategory === 'all') {
-    filteredItems = items;
+    filteredItems = window.allItems;
   } else {
-    filteredItems = items.filter(item => item.category === Number(currentCategory));
+    filteredItems = window.allItems.filter(item => item.c === Number(currentCategory));
   }
   selectedItemIndex = null;
   renderItems();
 }
 
-// Функция для отрисовки пустого экрана с гифкой
 function showEmptyState() {
   const list = $('list');
   list.innerHTML = `
@@ -80,7 +98,7 @@ function showEmptyState() {
 function renderItems() {
   const list = $('list');
   
-  if (!filteredItems.length) {
+  if (!filteredItems || !filteredItems.length) {
     showEmptyState();
     return;
   }
@@ -90,7 +108,7 @@ function renderItems() {
     
     return `
     <div class="card glass-panel ${item.stateCardClass}${selectedClass}" onclick="handleCardClick(${index})">
-      ${item.isAd ? '<div class="ad-badge">Реклама</div>' : ''}
+      ${item.a === 1 ? '<div class="ad-badge">Реклама</div>' : ''}
       <div class="card-left glass-content">
         <div class="title-row">
           <div class="card-title">${item.n}</div>
