@@ -19,7 +19,7 @@ async function loadData() {
     const cols = json.table.cols;
     const rows = json.table.rows;
 
-    // Ищем индексы колонок по их названиям (игнорируем регистр и лишние пробелы)
+    // Ищем индексы колонок по их названиям
     let idxN = -1, idxD = -1, idxP = -1, idxC = -1, idxUn = -1, idxS = -1;
 
     cols.forEach((col, index) => {
@@ -30,10 +30,11 @@ async function loadData() {
       else if (label.includes('цена')) idxP = index;
       else if (label.includes('категория')) idxC = index;
       else if (label.includes('состояние')) idxS = index;
-      else if (label.includes('тг') || label.includes('юзер') || label.includes('telegram')) idxUn = index;
+      // ТЕПЕРЬ ИЩЕМ ЮЗЕРНЕЙМ ПО СЛОВУ "ТВОЙ" ИЛИ "ЮЗ"
+      else if (label.includes('твой') || label.includes('юз') || label.includes('telegram')) idxUn = index;
     });
 
-    // Если форма вдруг не нашла колонку (на всякий случай)
+    // Если вдруг не нашли, ставим по умолчанию (индексы с учетом твоих колонок)
     if (idxN === -1) idxN = 2; 
     if (idxD === -1) idxD = 3; 
     if (idxP === -1) idxP = 4; 
@@ -48,9 +49,10 @@ async function loadData() {
       const c = Number(r.c?.[idxC]?.v ?? 0);
       const s = Number(r.c?.[idxS]?.v ?? 0);
       
-      // Юзернейм очищаем от @ и пробелов
-      let un = String(r.c?.[idxUn]?.v ?? '').trim();
-      un = un.replace('@', '').trim();
+      // ОЧИСТКА ЮЗЕРНЕЙМА ОТ ВСЕГО ЛИШНЕГО
+      let rawUn = String(r.c?.[idxUn]?.v ?? '').trim();
+      // Убираем @, пробелы и кавычки, если они есть
+      const un = rawUn.replace(/[@\s"']/g, '');
 
       return { n, d, p, c, s, un, a: 0 };
     })
