@@ -8,7 +8,7 @@ const $ = (id) => document.getElementById(id);
 
 async function loadData() {
   const list = $('list');
-  list.innerHTML = '<div style="text-align:center; color:#888; padding:20px;">Загрузка...</div>';
+  list.innerHTML = '<div style="text-align:center; color:#a0b0a0; padding:20px;">Загрузка...</div>';
 
   try {
     const url = `https://docs.google.com/spreadsheets/d/${CONFIG.SHEET_ID}/gviz/tq?tqx=out:json&sheet=${CONFIG.SHEET_NAME}&t=${Date.now()}`;
@@ -68,7 +68,7 @@ function filterData() {
 function renderItems() {
   const list = $('list');
   if (!filteredItems.length) {
-    list.innerHTML = '<div style="text-align:center; color:#888; padding:20px;">Объявлений нет</div>';
+    list.innerHTML = '<div style="text-align:center; color:#a0b0a0; padding:20px;">Объявлений нет</div>';
     return;
   }
 
@@ -76,9 +76,9 @@ function renderItems() {
     const selectedClass = (selectedItemIndex === index) ? ' selected' : '';
     
     return `
-    <div class="card ${item.stateCardClass}${selectedClass}" onclick="handleCardClick(${index})">
+    <div class="card glass-panel ${item.stateCardClass}${selectedClass}" onclick="handleCardClick(${index})">
       ${item.isAd ? '<div class="ad-badge">Реклама</div>' : ''}
-      <div class="card-left">
+      <div class="card-left glass-content">
         <div class="title-row">
           <div class="card-title">${item.n}</div>
           ${item.catName ? `<span class="badge ${item.catClass}">${item.catName}</span>` : ''}
@@ -86,7 +86,7 @@ function renderItems() {
         </div>
         <div class="card-desc ${item.descText === 'Описание отсутствует' ? 'empty' : ''}">${item.descText}</div>
       </div>
-      <div class="card-right">
+      <div class="card-right glass-content">
         <div class="price ${item.priceText === 'Цена не указана' ? 'empty' : ''}">${item.priceText}</div>
         <div class="seller">@${item.un}</div>
       </div>

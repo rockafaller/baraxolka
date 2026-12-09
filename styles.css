@@ -1,16 +1,15 @@
 :root {
-  --bg-dark: #09101a;
-  --glass-bg: rgba(255, 255, 255, 0.08); /* Чуть светлее для эффекта стекла */
-  --glass-border: rgba(255, 255, 255, 0.15);
+  --bg-dark: #05100a; /* Глубокий темно-зеленый */
   --text: #ffffff;
-  --text2: #c0d0e0; /* Сделал светлее для читаемости на фоне обоев */
-  --accent: #4da6ff;
+  --text2: #a0b0a0;
+  --accent: #4ade80; /* Приятный зеленый акцент */
   
-  --glow-fn: rgba(255, 215, 0, 0.6);
-  --glow-mw: rgba(168, 85, 247, 0.6);
-  --glow-ft: rgba(59, 130, 246, 0.6);
-  --glow-ww: rgba(255, 59, 48, 0.6);
-  --glow-bs: rgba(156, 163, 175, 0.6);
+  /* Цвета грейдов (свечение) */
+  --glow-fn: rgba(255, 215, 0, 0.5);
+  --glow-mw: rgba(168, 85, 247, 0.5);
+  --glow-ft: rgba(59, 130, 246, 0.5);
+  --glow-ww: rgba(255, 59, 48, 0.5);
+  --glow-bs: rgba(156, 163, 175, 0.5);
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -19,28 +18,60 @@ body {
   font-family: 'Inter', -apple-system, sans-serif;
   color: var(--text);
   min-height: 100vh;
-  background-color: var(--bg-dark);
+  /* ЗЕЛЕНЫЙ ГРАДИЕНТ ДЛЯ 10-Х */
+  background: 
+    radial-gradient(circle at 10% 20%, rgba(34, 197, 94, 0.3), transparent 50%),
+    radial-gradient(circle at 90% 80%, rgba(20, 83, 45, 0.5), transparent 50%),
+    #05100a;
+  background-attachment: fixed;
 }
 
-/* =========================================
-   СЛОЙ С ОБОЯМИ (МЕНЯЙ КАРТИНКУ ТУТ)
-   ========================================= */
+/* Слой обоев (если закинешь bg.jpg, он перекроет фон) */
 .bg-layer {
   position: fixed; inset: 0; z-index: -1;
-  /* Закинь картинку с именем bg.jpg в папку с сайтом, и она появится */
-  background-image: url('bg.jpg'); 
+  background-image: url('bg.jpg');
   background-size: cover;
   background-position: center;
   background-attachment: fixed;
-  
-  /* Если картинки нет, будет темный градиент */
-  background-color: #09101a; 
-  background-blend-mode: overlay;
 }
-/* Затемнение поверх обоев, чтобы текст читался */
-.bg-layer::after {
-  content: ''; position: absolute; inset: 0;
-  background: rgba(5, 10, 20, 0.6); /* Регулируй прозрачность (0.6 - это 60%) */
+
+/* =========================================
+   БАЗОВЫЙ КЛАСС LIQUID GLASS
+   ========================================= */
+.glass-panel {
+  position: relative;
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 
+    0 8px 32px rgba(0, 0, 0, 0.3),
+    inset 0 1px 1px rgba(255, 255, 255, 0.4), /* Блик сверху */
+    inset 0 -10px 20px rgba(255, 255, 255, 0.02);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+/* Глянцевый перелив */
+.glass-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    135deg, 
+    rgba(255, 255, 255, 0.25) 0%, 
+    rgba(255, 255, 255, 0.03) 40%, 
+    transparent 60%
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Контент внутри стекла */
+.glass-content {
+  position: relative;
+  z-index: 2;
 }
 
 /* =========================================
@@ -48,7 +79,7 @@ body {
    ========================================= */
 .age-gate, .age-blocked {
   position: fixed; inset: 0; z-index: 9999;
-  background: rgba(9, 16, 26, 0.8); /* Стеклянный фон */
+  background: rgba(5, 16, 10, 0.8);
   backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
   display: flex; flex-direction: column;
   align-items: center; justify-content: center;
@@ -59,192 +90,139 @@ body {
 
 .meme-container {
   width: 100%; max-width: 300px; height: 200px;
-  margin-bottom: 24px; border-radius: 16px; overflow: hidden;
-  border: 2px solid var(--glass-border); background: var(--glass-bg);
-  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  margin-bottom: 24px;
   display: flex; align-items: center; justify-content: center;
-  position: relative;
 }
-.meme-container img { width: 100%; height: 100%; object-fit: cover; }
+.meme-container img { width: 100%; height: 100%; object-fit: cover; border-radius: 16px; position: relative; z-index:2;}
 .meme-container::after {
   content: 'ТУТ БУДЕТ МЕМ'; color: var(--text2); font-size: 14px;
-  position: absolute; z-index: -1;
+  position: absolute; z-index: 0;
 }
 
-.age-title { font-family: 'Montserrat', sans-serif; font-size: 24px; font-weight: 900; margin-bottom: 12px; }
+.age-title { font-family: 'Montserrat', sans-serif; font-size: 24px; font-weight: 900; margin-bottom: 12px; text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
 .age-sub { font-size: 14px; color: var(--text2); margin-bottom: 30px; line-height: 1.5; }
 
 .age-buttons { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 300px; }
 .age-btn {
-  width: 100%; height: 50px; border-radius: 12px; border: 1px solid var(--glass-border);
+  width: 100%; height: 50px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.2);
   font-size: 16px; font-weight: 700; cursor: pointer;
   transition: 0.2s; font-family: 'Inter', sans-serif;
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
 }
-.age-btn.yes { background: rgba(77, 166, 255, 0.8); color: #000; box-shadow: 0 0 20px rgba(77, 166, 255, 0.4); }
-.age-btn.no { background: rgba(255, 255, 255, 0.05); color: var(--text2); }
+.age-btn.yes { background: rgba(74, 222, 128, 0.8); color: #000; box-shadow: 0 0 20px rgba(74, 222, 128, 0.4); }
+.age-btn.no { background: rgba(255, 255, 255, 0.1); color: var(--text2); }
 .age-btn:hover { transform: scale(1.02); }
 
-.blocked-title { font-family: 'Montserrat', sans-serif; font-size: 28px; font-weight: 900; color: #ff3b30; margin-bottom: 16px; text-transform: uppercase; }
+.blocked-title { font-family: 'Montserrat', sans-serif; font-size: 28px; font-weight: 900; color: #ff3b30; margin-bottom: 16px; text-transform: uppercase; text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
 .blocked-text { font-size: 16px; color: #fff; font-weight: 600; line-height: 1.5; }
 
 /* =========================================
-   ОСНОВНОЙ ИНТЕРФЕЙС (ТОТАЛЬНЫЙ LIQUID GLASS)
+   ОСНОВНОЙ ИНТЕРФЕЙС
    ========================================= */
 .app-container { max-width: 600px; margin: 0 auto; padding: 20px 16px 40px; display: none; }
 
-.header {
-  padding: 16px 20px; border-radius: 16px;
-  background: var(--glass-bg); backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid var(--glass-border);
-  box-shadow: inset 0 1px 1px rgba(255,255,255,0.2), 0 8px 32px rgba(0,0,0,0.3);
-  margin-bottom: 12px;
+.header { margin-bottom: 12px; }
+.header-inner {
+  padding: 16px 20px;
   display: flex; justify-content: space-between; align-items: center;
 }
 
 .header h1 {
   font-family: 'Montserrat', sans-serif;
   font-size: 18px; font-weight: 900; letter-spacing: -0.5px;
-  color: #fff; text-shadow: 0 0 10px rgba(77, 166, 255, 0.4);
+  color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,0.5);
   word-break: break-all;
 }
 
 .faq-btn {
-  background: rgba(255, 255, 255, 0.05); border: 1px solid var(--glass-border); color: var(--accent);
+  background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255,255,255,0.2); color: var(--accent);
   padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700;
   cursor: pointer; transition: 0.2s; flex-shrink: 0;
-  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
 }
-.faq-btn:hover { background: rgba(77, 166, 255, 0.2); }
+.faq-btn:hover { background: rgba(74, 222, 128, 0.2); }
 
 /* =========================================
-   ФИЛЬТР (ПОД КНОПКОЙ)
+   ФИЛЬТР
    ========================================= */
-.filter-wrapper {
-  position: relative;
-  margin-bottom: 16px;
-  z-index: 100;
-}
+.filter-wrapper { position: relative; margin-bottom: 16px; z-index: 100; width: fit-content; }
 
 .filter-btn-main {
-  background: var(--glass-bg);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border: 1px solid var(--accent);
-  color: var(--accent);
-  padding: 8px 16px;
-  border-radius: 10px;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  transition: 0.2s;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.2);
+  padding: 0; cursor: pointer; transition: 0.2s; border: 1px solid var(--accent);
 }
-.filter-btn-main:hover { background: rgba(77, 166, 255, 0.2); }
+.filter-btn-main:hover { background: rgba(74, 222, 128, 0.1); }
+
+.filter-btn-inner {
+  padding: 8px 16px;
+  display: flex; align-items: center; gap: 8px;
+  color: var(--accent); font-size: 13px; font-weight: 700;
+}
 
 .filter-dropdown {
-  position: absolute;
-  top: 100%; /* Прям под кнопкой */
-  left: 0;    /* Ровно по левому краю кнопки */
-  margin-top: 8px;
-  background: var(--glass-bg);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid var(--glass-border);
-  border-radius: 10px;
-  padding: 6px;
-  display: flex;
-  flex-direction: column; /* Кнопки в столбик */
-  gap: 4px;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  position: absolute; top: 100%; left: 0; margin-top: 8px;
   min-width: 140px;
-  
-  opacity: 0;
-  pointer-events: none;
-  transform: translateY(-10px);
-  transition: all 0.2s cubic-bezier(0.25, 1, 0.5, 1);
+  opacity: 0; pointer-events: none;
+  transform: translateY(-10px); transition: all 0.2s cubic-bezier(0.25, 1, 0.5, 1);
 }
-
-.filter-dropdown.open {
-  opacity: 1;
-  pointer-events: all;
-  transform: translateY(0);
-}
+.filter-dropdown.open { opacity: 1; pointer-events: all; transform: translateY(0); }
 
 .filter-option {
-  background: transparent;
-  border: none;
-  color: var(--text2);
-  padding: 8px 12px;
-  border-radius: 6px;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: 0.2s;
-  text-align: left;
+  background: transparent; border: none; color: var(--text2);
+  padding: 8px 12px; border-radius: 6px; font-size: 12px; font-weight: 600;
+  cursor: pointer; white-space: nowrap; transition: 0.2s; text-align: left;
 }
 .filter-option:hover { background: rgba(255,255,255,0.1); color: #fff; }
-.filter-option.active { background: rgba(77, 166, 255, 0.8); color: #000; }
+.filter-option.active { background: rgba(74, 222, 128, 0.8); color: #000; font-weight: 800; }
 
 /* =========================================
-   КАРТОЧКИ (ТОЖЕ СТЕКЛО)
+   КАРТОЧКИ
    ========================================= */
-.list { display: flex; flex-direction: column; gap: 8px; }
+.list { display: flex; flex-direction: column; gap: 10px; }
 
 .card {
-  position: relative; background: var(--glass-bg);
-  backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid var(--glass-border); border-radius: 12px; padding: 12px 16px;
   display: flex; justify-content: space-between; align-items: center; gap: 16px;
-  box-shadow: inset 0 1px 1px rgba(255,255,255,0.2), 0 4px 12px rgba(0,0,0,0.3);
-  transition: 0.3s; cursor: pointer; overflow: hidden;
+  transition: 0.3s; cursor: pointer;
+  padding: 14px 16px;
 }
 
-.card:hover { transform: translateX(4px); background: rgba(255,255,255,0.12); }
-.card.state-fn-card:hover { border-color: #ffd700; box-shadow: 0 0 20px var(--glow-fn); }
-.card.state-mw-card:hover { border-color: #a855f7; box-shadow: 0 0 20px var(--glow-mw); }
-.card.state-ft-card:hover { border-color: #3b82f6; box-shadow: 0 0 20px var(--glow-ft); }
-.card.state-ww-card:hover { border-color: #ff3b30; box-shadow: 0 0 20px var(--glow-ww); }
-.card.state-bs-card:hover { border-color: #9ca3af; box-shadow: 0 0 20px var(--glow-bs); }
+.card:hover { transform: translateY(-2px); background: rgba(255, 255, 255, 0.1); }
 
-.card.selected {
-  background: rgba(255, 255, 255, 0.15);
-  transform: scale(0.98);
-}
-.card.state-fn-card.selected { border-color: #ffd700; box-shadow: 0 0 15px var(--glow-fn); }
-.card.state-mw-card.selected { border-color: #a855f7; box-shadow: 0 0 15px var(--glow-mw); }
-.card.state-ft-card.selected { border-color: #3b82f6; box-shadow: 0 0 15px var(--glow-ft); }
-.card.state-ww-card.selected { border-color: #ff3b30; box-shadow: 0 0 15px var(--glow-ww); }
-.card.state-bs-card.selected { border-color: #9ca3af; box-shadow: 0 0 15px var(--glow-bs); }
+/* Свечение грейдов сквозь стекло */
+.card.state-fn-card:hover { box-shadow: 0 8px 32px var(--glow-fn); border-color: #ffd700; }
+.card.state-mw-card:hover { box-shadow: 0 8px 32px var(--glow-mw); border-color: #a855f7; }
+.card.state-ft-card:hover { box-shadow: 0 8px 32px var(--glow-ft); border-color: #3b82f6; }
+.card.state-ww-card:hover { box-shadow: 0 8px 32px var(--glow-ww); border-color: #ff3b30; }
+.card.state-bs-card:hover { box-shadow: 0 8px 32px var(--glow-bs); border-color: #9ca3af; }
+
+.card.selected { background: rgba(255, 255, 255, 0.2); transform: scale(0.98); }
+.card.state-fn-card.selected { border-color: #ffd700; box-shadow: 0 0 20px var(--glow-fn); }
+.card.state-mw-card.selected { border-color: #a855f7; box-shadow: 0 0 20px var(--glow-mw); }
+.card.state-ft-card.selected { border-color: #3b82f6; box-shadow: 0 0 20px var(--glow-ft); }
+.card.state-ww-card.selected { border-color: #ff3b30; box-shadow: 0 0 20px var(--glow-ww); }
+.card.state-bs-card.selected { border-color: #9ca3af; box-shadow: 0 0 20px var(--glow-bs); }
 
 .ad-badge {
   position: absolute; top: 0; right: 0;
-  background: linear-gradient(to bottom, #66b3ff, #0055cc); color: #fff;
+  background: linear-gradient(to bottom, #4ade80, #166534); color: #fff;
   font-size: 8px; font-weight: 800; padding: 2px 8px;
   border-bottom-left-radius: 8px; text-transform: uppercase;
   box-shadow: -2px 2px 6px rgba(0,0,0,0.3); z-index: 10;
 }
 
-.card-left { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; padding-top: 4px; }
+.card-left { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
 .title-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
-.card-title { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 2px rgba(0,0,0,0.5); }
-.badge { font-size: 8px; padding: 2px 6px; border-radius: 4px; background: rgba(0,0,0,0.4); border: 1px solid var(--glass-border); text-transform: uppercase; flex-shrink: 0; backdrop-filter: blur(4px); }
+.card-title { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 2px rgba(0,0,0,0.5); }
+.badge { font-size: 8px; padding: 2px 6px; border-radius: 4px; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.2); text-transform: uppercase; flex-shrink: 0; }
 
-.badge-pod { color: #3b82f6; border-color: #3b82f6; }
-.badge-dispo { color: #a855f7; border-color: #a855f7; }
-.badge-liquid { color: #eab308; border-color: #eab308; }
+.badge-pod { color: #4ade80; border-color: #4ade80; }
+.badge-dispo { color: #22c55e; border-color: #22c55e; }
+.badge-liquid { color: #a3e635; border-color: #a3e635; }
 
 .state-badge {
   font-size: 9px; font-weight: 900; padding: 2px 6px;
   border-radius: 4px; text-transform: uppercase; letter-spacing: 0.5px;
   border: 1px solid currentColor; background: rgba(0,0,0,0.6);
   box-shadow: inset 0 0 5px rgba(255,255,255,0.2);
-  backdrop-filter: blur(4px);
 }
 .state-fn { color: #ffd700; }
 .state-mw { color: #a855f7; }
@@ -255,34 +233,29 @@ body {
 .card-desc { font-size: 11px; color: var(--text2); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .card-desc.empty { font-style: italic; opacity: 0.6; }
 .card-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
-.price { font-size: 14px; font-weight: 800; color: var(--accent); text-shadow: 0 0 10px rgba(77, 166, 255, 0.6); }
+.price { font-size: 15px; font-weight: 800; color: #fff; text-shadow: 0 0 10px rgba(74, 222, 128, 0.6); }
 .price.empty { color: var(--text2); font-size: 10px; font-weight: 500; text-shadow: none; }
 .seller { font-size: 10px; color: var(--text2); white-space: nowrap; transition: 0.2s; }
 .card:hover .seller { color: #fff; }
 
 /* =========================================
-   МОДАЛЬНОЕ ОКНО FAQ (СТЕКЛО)
+   МОДАЛЬНОЕ ОКНО FAQ
    ========================================= */
 .faq-modal {
   position: fixed; inset: 0; z-index: 1000;
-  background: rgba(0,0,0,0.5); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  background: rgba(0,0,0,0.4); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
   display: flex; align-items: center; justify-content: center; padding: 20px;
   opacity: 0; pointer-events: none; transition: 0.3s;
 }
 .faq-modal.open { opacity: 1; pointer-events: all; }
 
-.faq-content {
-  background: var(--glass-bg); border: 1px solid var(--glass-border);
-  border-radius: 20px; padding: 24px; max-width: 500px; width: 100%;
-  max-height: 85vh; overflow-y: auto; position: relative;
-  backdrop-filter: blur(30px) saturate(180%); -webkit-backdrop-filter: blur(30px) saturate(180%);
-  box-shadow: inset 0 1px 1px rgba(255,255,255,0.2), 0 10px 40px rgba(0,0,0,0.5);
-}
+.faq-content { max-width: 500px; width: 100%; max-height: 85vh; }
+.faq-inner { padding: 24px; overflow-y: auto; }
 
 .faq-close {
   position: absolute; top: 16px; right: 16px;
   background: transparent; border: none; color: var(--text2);
-  font-size: 20px; cursor: pointer;
+  font-size: 20px; cursor: pointer; z-index: 3;
 }
 .faq-close:hover { color: #fff; }
 

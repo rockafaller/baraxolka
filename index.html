@@ -11,12 +11,12 @@
 </head>
 <body>
 
-<!-- Слой с обоями -->
+<!-- Слой обоев -->
 <div class="bg-layer" id="bgLayer"></div>
 
 <!-- ЭКРАН 18+ -->
 <div class="age-gate" id="ageGate">
-  <div class="meme-container">
+  <div class="meme-container glass-panel">
     <img src="meme.png" alt="Meme" onerror="this.style.display='none'">
   </div>
   <h1 class="age-title">Вам есть 18 лет?</h1>
@@ -35,52 +35,63 @@
 
 <!-- ОСНОВНОЙ ИНТЕРФЕЙС -->
 <div class="app-container" id="app">
-  <header class="header">
-    <h1>Unregistered.baraxolka.chelny</h1>
-    <button class="faq-btn" id="faqBtn">ЧаВо</button>
+  
+  <!-- Шапка -->
+  <header class="header glass-panel">
+    <div class="glass-content header-inner">
+      <h1>Unregistered.baraxolka.chelny</h1>
+      <button class="faq-btn" id="faqBtn">ЧаВо</button>
+    </div>
   </header>
 
-  <!-- Выпадающий фильтр (прямо под кнопкой) -->
+  <!-- Фильтр -->
   <div class="filter-wrapper">
-    <button class="filter-btn-main" id="filterBtnMain">
-      <span id="currentFilterName">ВСЕ</span>
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+    <button class="filter-btn-main glass-panel" id="filterBtnMain">
+      <div class="glass-content filter-btn-inner">
+        <span id="currentFilterName">ВСЕ</span>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
     </button>
     
-    <div class="filter-dropdown" id="filterDropdown">
-      <button class="filter-option active" data-cat="all">ВСЕ</button>
-      <button class="filter-option" data-cat="1">Подики</button>
-      <button class="filter-option" data-cat="2">Одноразки</button>
-      <button class="filter-option" data-cat="3">Жижа</button>
+    <div class="filter-dropdown glass-panel" id="filterDropdown">
+      <div class="glass-content" style="display:flex; flex-direction:column; gap:4px; padding:6px;">
+        <button class="filter-option active" data-cat="all">ВСЕ</button>
+        <button class="filter-option" data-cat="1">Подики</button>
+        <button class="filter-option" data-cat="2">Одноразки</button>
+        <button class="filter-option" data-cat="3">Жижа</button>
+      </div>
     </div>
   </div>
 
+  <!-- Карточки -->
   <div class="list" id="list">
-    <div style="text-align:center; color:#888; padding:20px;">Загрузка...</div>
+    <div style="text-align:center; color:#a0b0c0; padding:20px;">Загрузка...</div>
   </div>
 </div>
 
 <!-- МОДАЛЬНОЕ ОКНО FAQ -->
 <div class="faq-modal" id="faqModal">
-  <div class="faq-content">
-    <button class="faq-close" id="faqClose">✕</button>
-    <h2>ЧаВо (FAQ)</h2>
-    
-    <div class="faq-section">
-      <h3>Состояние товаров</h3>
-      <ul class="faq-list">
-        <li><strong>FN (Factory New):</strong> Идеальный внешний вид, вещь без единой царапины или в родной коробке.</li>
-        <li><strong>MW (Minimal Wear):</strong> Почти новая вещь. Есть микро-потертости, но они незаметны с расстояния.</li>
-        <li><strong>FT (Field-Tested):</strong> Заметные царапины и потертости на углах, крупных деталях. Самый частый вариант.</li>
-        <li><strong>WW (Well-Worn):</strong> Сильно облезлая вещь, крупные царапины и первые пятна чистого металла.</li>
-        <li><strong>BS (Battle-Scarred):</strong> Вещь местами стерта до металла, на корпусе много царапин и вмятин.</li>
-      </ul>
-    </div>
+  <div class="faq-content glass-panel">
+    <div class="glass-content faq-inner">
+      <button class="faq-close" id="faqClose">✕</button>
+      <h2>ЧаВо (FAQ)</h2>
+      
+      <div class="faq-section">
+        <h3>Состояние товаров</h3>
+        <ul class="faq-list">
+          <li><strong>FN (Factory New):</strong> Идеальный внешний вид, вещь без единой царапины или в родной коробке.</li>
+          <li><strong>MW (Minimal Wear):</strong> Почти новая вещь. Есть микро-потертости, но они незаметны с расстояния.</li>
+          <li><strong>FT (Field-Tested):</strong> Заметные царапины и потертости на углах, крупных деталях. Самый частый вариант.</li>
+          <li><strong>WW (Well-Worn):</strong> Сильно облезлая вещь, крупные царапины и первые пятна чистого металла.</li>
+          <li><strong>BS (Battle-Scarred):</strong> Вещь местами стерта до металла, на корпусе много царапин и вмятин.</li>
+        </ul>
+      </div>
 
-    <div class="faq-section">
-      <h3>Дисклеймер</h3>
-      <p>Мы не занимаемся продажей никотина. Все это — лишь демонстрация.</p>
-      <p>Сайт создан исключительно в ознакомительных целях.</p>
+      <div class="faq-section">
+        <h3>Дисклеймер</h3>
+        <p>Мы не занимаемся продажей никотина. Все это — лишь демонстрация.</p>
+        <p>Сайт создан исключительно в ознакомительных целях.</p>
+      </div>
     </div>
   </div>
 </div>
