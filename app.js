@@ -8,7 +8,7 @@ const $ = (id) => document.getElementById(id);
 
 async function loadData() {
   const list = $('list');
-  list.innerHTML = '<div style="text-align:center; color:#fff; text-shadow: 0 1px 3px rgba(0,0,0,0.8); padding:20px;">Загрузка...</div>';
+  list.innerHTML = '<div style="text-align:center; color:#fff; padding:20px;">Загрузка...</div>';
 
   try {
     const url = `https://docs.google.com/spreadsheets/d/${CONFIG.SHEET_ID}/gviz/tq?tqx=out:json&sheet=${CONFIG.SHEET_NAME}&t=${Date.now()}`;
@@ -19,14 +19,12 @@ async function loadData() {
     const cols = json.table.cols;
     const rows = json.table.rows;
 
-    // Ищем индексы колонок по их названиям
-    let idxDate = -1, idxN = -1, idxD = -1, idxP = -1, idxC = -1, idxUn = -1, idxS = -1;
+    // Ищем индексы колонок
+    let idxN = -1, idxD = -1, idxP = -1, idxC = -1, idxUn = -1, idxS = -1;
 
     cols.forEach((col, index) => {
       const label = (col.label || '').toLowerCase().trim();
-      
-      if (label.includes('отметка') || label.includes('времени')) idxDate = index;
-      else if (label.includes('название')) idxN = index;
+      if (label.includes('название')) idxN = index;
       else if (label.includes('описание')) idxD = index;
       else if (label.includes('цена')) idxP = index;
       else if (label.includes('категория')) idxC = index;
@@ -34,43 +32,26 @@ async function loadData() {
       else if (label.includes('твой') || label.includes('юз') || label.includes('telegram')) idxUn = index;
     });
 
-    // Если колонка с датой не найдена, ставим 0
-    if (idxDate === -1) idxDate = 0;
-    if (idxN === -1) idxN = 2; 
-    if (idxD === -1) idxD = 3; 
-    if (idxP === -1) idxP = 4; 
-    if (idxC === -1) idxC = 5; 
-    if (idxS === -1) idxS = 7; 
-    if (idxUn === -1) idxUn = 8;
-
-    // Получаем сегодняшнюю дату (начало дня)
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    // Жесткие индексы (если по названиям не нашли - берем по твоему скрину)
+    if (idxN === -1) idxN = 2; // Название
+    if (idxD === -1) idxD = 3; // Описание
+    if (idxP === -1) idxP = 4; // Цена
+    if (idxC === -1) idxC = 5; // Категория
+    if (idxS === -1) idxS = 7; // Состояние
+    if (idxUn === -1) idxUn = 8; // Юзернейм
 
     items = rows.map((r) => {
-      const dateStr = r.c?.[idxDate]?.f || r.c?.[idxDate]?.v || '';
-      const dateObj = new Date(dateStr);
-      
       const n = String(r.c?.[idxN]?.v ?? '').trim();
       const d = String(r.c?.[idxD]?.v ?? '0').trim();
       const p = Number(r.c?.[idxP]?.v ?? 0);
       const c = Number(r.c?.[idxC]?.v ?? 0);
       const s = Number(r.c?.[idxS]?.v ?? 0);
-      
       let rawUn = String(r.c?.[idxUn]?.v ?? '').trim();
       const un = rawUn.replace(/[@\s"']/g, '');
-
-      return { dateObj, n, d, p, c, s, un, a: 0 };
+      return { n, d, p, c, s, un };
     })
-    .filter(item => {
-      // 1. Отсеиваем пустые строки и шапки
-      if (item.n === '' || item.n.toLowerCase() === 'n' || isNaN(item.p) || item.n === 'undefined') return false;
-      
-      // 2. Оставляем только сегодняшние (так как в 18:00 скрипт их удаляет физически, эта проверка - просто страховка)
-      if (item.dateObj < today) return false; 
-
-      return true;
-    });
+    // ОСТАВЛЯЕМ ТОЛЬКО ТЕ СТРОКИ, ГДЕ ЕСТЬ НАЗВАНИЕ (Остальное - мусор)
+    .filter(item => item.n !== '' && item.n !== 'undefined');
 
     if (items.length === 0) {
       showEmptyState();
@@ -78,15 +59,18 @@ async function loadData() {
     }
 
     const formattedItems = items.map((item, index) => {
+      // Обработка текста
       const descText = (item.d === '0' || item.d === '') ? 'Описание отсутствует' : item.d;
       const priceText = (item.p === 0) ? 'Цена не указана' : new Intl.NumberFormat('ru-RU').format(item.p) + ' ₽';
       
-      let catName = '';
+      // Категории
+      let catName = 'Другое';
       let catClass = '';
       if (item.c === 1) { catName = 'Подик'; catClass = 'badge-pod'; }
       else if (item.c === 2) { catName = 'Одноразка'; catClass = 'badge-dispo'; }
       else if (item.c === 3) { catName = 'Жижа'; catClass = 'badge-liquid'; }
 
+      // Состояния
       let stateText = '';
       let stateClass = '';
       let stateCardClass = '';
@@ -143,7 +127,6 @@ function renderItems() {
     
     return `
     <div class="card glass-panel ${item.stateCardClass}${selectedClass}" onclick="handleCardClick(${index})">
-      ${item.a === 1 ? '<div class="ad-badge">Реклама</div>' : ''}
       <div class="card-left glass-content">
         <div class="title-row">
           <div class="card-title">${item.n}</div>
@@ -192,16 +175,10 @@ document.getElementById('ageNo').onclick = () => {
   document.getElementById('ageBlocked').style.display = 'flex';
 };
 
-// ЛОГИКА КНОПКИ "ОПУБЛИКОВАТЬ"
 document.getElementById('publishBtn').onclick = () => {
-  // Твоя ссылка на форму
   const formUrl = 'https://forms.gle/SXBq8CLQkbe2BHbJA'; 
-  
-  if (tg) {
-    tg.openLink(formUrl); 
-  } else {
-    window.open(formUrl, '_blank');
-  }
+  if (tg) tg.openLink(formUrl); 
+  else window.open(formUrl, '_blank');
 };
 
 const filterBtnMain = document.getElementById('filterBtnMain');
@@ -223,10 +200,8 @@ document.querySelectorAll('.filter-option').forEach(btn => {
   btn.onclick = () => {
     currentCategory = btn.dataset.cat;
     currentFilterName.textContent = btn.textContent;
-    
     document.querySelectorAll('.filter-option').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
-    
     filterDropdown.classList.remove('open');
     filterData();
   };
