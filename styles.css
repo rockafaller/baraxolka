@@ -1,11 +1,10 @@
 :root {
   --bg-dark: #05100a;
   --text: #ffffff;
-  --text2: #c8d8c8; /* Светло-зеленоватый для второстепенного текста */
-  --accent: #166534; /* ТЕМНО-ЗЕЛЕНЫЙ для кнопок и цен (чтобы читалось на светлом) */
-  --accent-bright: #4ade80; /* Ярко-зеленый для свечения */
+  --text2: #c8d8c8;
+  --accent: #166534;
+  --accent-bright: #4ade80;
   
-  /* Цвета свечения для грейдов */
   --glow-fn: rgba(255, 215, 0, 0.9);
   --glow-mw: rgba(168, 85, 247, 0.9);
   --glow-ft: rgba(59, 130, 246, 0.9);
@@ -22,7 +21,6 @@ body {
   background-color: var(--bg-dark);
 }
 
-/* Слой обоев (если закинешь bg.jpg, он перекроет фон) */
 .bg-layer {
   position: fixed; inset: 0; z-index: -1;
   background-image: url('bg.jpg');
@@ -36,7 +34,7 @@ body {
    ========================================= */
 .glass-panel {
   position: relative;
-  background: rgba(0, 0, 0, 0.4); /* ЧУТКА РАЗМЫТО И ЗАТЕМНЕНО ДЛЯ ЧИТАЕМОСТИ */
+  background: rgba(0, 0, 0, 0.4);
   backdrop-filter: blur(16px) saturate(180%);
   -webkit-backdrop-filter: blur(16px) saturate(180%);
   border: 1px solid rgba(255, 255, 255, 0.25);
@@ -48,7 +46,6 @@ body {
   overflow: hidden;
 }
 
-/* Глянцевый перелив */
 .glass-panel::before {
   content: '';
   position: absolute;
@@ -80,7 +77,6 @@ body {
 
 .age-blocked { display: none; }
 
-/* КОНТЕЙНЕР ДЛЯ МЕМОВ (ОДИНАКОВЫЙ ДЛЯ ОБОИХ ЭКРАНОВ) */
 .meme-container {
   width: 100%; max-width: 300px; height: 200px;
   margin-bottom: 24px;
@@ -141,7 +137,7 @@ body {
 }
 .faq-btn:hover { 
   background: rgba(74, 222, 128, 0.2); 
-  box-shadow: 0 0 20px rgba(74, 222, 128, 0.6); /* БОЛЬШЕ СВЕЧЕНИЯ */
+  box-shadow: 0 0 20px rgba(74, 222, 128, 0.6);
 }
 
 /* =========================================
@@ -155,7 +151,7 @@ body {
 }
 .filter-btn-main:hover { 
   background: rgba(74, 222, 128, 0.15); 
-  box-shadow: 0 0 20px rgba(74, 222, 128, 0.5); /* БОЛЬШЕ СВЕЧЕНИЯ */
+  box-shadow: 0 0 20px rgba(74, 222, 128, 0.5);
 }
 
 .filter-btn-inner {
@@ -195,7 +191,6 @@ body {
 
 .card:hover { transform: translateY(-2px); background: rgba(0, 0, 0, 0.5); }
 
-/* УСИЛЕННОЕ СВЕЧЕНИЕ ГРЕЙДОВ */
 .card.state-fn-card:hover { box-shadow: 0 0 30px var(--glow-fn); border-color: #ffd700; }
 .card.state-mw-card:hover { box-shadow: 0 0 30px var(--glow-mw); border-color: #a855f7; }
 .card.state-ft-card:hover { box-shadow: 0 0 30px var(--glow-ft); border-color: #3b82f6; }
@@ -222,7 +217,7 @@ body {
 
 .card-title { 
   font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; 
-  text-shadow: 0 2px 4px rgba(0,0,0,0.9); /* ТЕНЬ ДЛЯ ЧИТАЕМОСТИ */
+  text-shadow: 0 2px 4px rgba(0,0,0,0.9);
   color: #fff;
 }
 .badge { font-size: 8px; padding: 2px 6px; border-radius: 4px; background: rgba(0,0,0,0.6); border: 1px solid rgba(255,255,255,0.3); text-transform: uppercase; flex-shrink: 0; }
@@ -247,16 +242,33 @@ body {
 .card-desc.empty { font-style: italic; opacity: 0.7; }
 .card-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
 
-/* ТЕМНО-ЗЕЛЕНАЯ ЦЕНА С ТЕНЬЮ */
 .price { 
   font-size: 15px; font-weight: 800; 
-  color: #4ade80; /* Яркий зеленый */
-  text-shadow: 0 1px 4px rgba(0,0,0,0.9); /* Чтобы читалось */
+  color: #4ade80;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.9);
 }
 .price.empty { color: var(--text2); font-size: 10px; font-weight: 500; text-shadow: none; }
 
 .seller { font-size: 10px; color: var(--text2); white-space: nowrap; transition: 0.2s; text-shadow: 0 1px 2px rgba(0,0,0,0.8); }
 .card:hover .seller { color: #fff; }
+
+/* =========================================
+   ПУСТОЙ ЭКРАН (С ГИФКОЙ)
+   ========================================= */
+.empty-state {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 40px 20px; text-align: center;
+  margin-top: 20px;
+}
+.empty-gif {
+  width: 100%; max-width: 250px; border-radius: 16px; margin-bottom: 20px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+}
+.empty-text {
+  font-family: 'Montserrat', sans-serif; font-size: 18px; font-weight: 800;
+  color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,0.9);
+  line-height: 1.4;
+}
 
 /* =========================================
    МОДАЛЬНОЕ ОКНО FAQ

@@ -51,7 +51,8 @@ async function loadData() {
     filterData();
   } catch (e) {
     console.error(e);
-    list.innerHTML = '<div style="text-align:center; color:#ff3b30; padding:20px;">Ошибка загрузки</div>';
+    // Если ошибка загрузки, тоже показываем гифку
+    showEmptyState();
   }
 }
 
@@ -65,10 +66,22 @@ function filterData() {
   renderItems();
 }
 
+// Функция для отрисовки пустого экрана с гифкой
+function showEmptyState() {
+  const list = $('list');
+  list.innerHTML = `
+    <div class="empty-state">
+      <img src="empty.gif" alt="Пусто" class="empty-gif" onerror="this.style.display='none'">
+      <div class="empty-text">Пока что ничего нет,<br>возвращайся завтра</div>
+    </div>
+  `;
+}
+
 function renderItems() {
   const list = $('list');
+  
   if (!filteredItems.length) {
-    list.innerHTML = '<div style="text-align:center; color:#fff; text-shadow: 0 1px 3px rgba(0,0,0,0.8); padding:20px;">Объявлений нет</div>';
+    showEmptyState();
     return;
   }
 
