@@ -18,52 +18,33 @@ async function loadData() {
     
     const rows = json.table.rows;
 
-    // Ищем строку, где написаны буквы "t", "n", "d"...
-    let headerRowIndex = -1;
-    for (let i = 0; i < rows.length; i++) {
-      const row = rows[i];
-      if (!row || !row.c) continue;
-      // Проверяем, есть ли в этой строке ячейка с буквой "n" (название)
-      const hasN = row.c.some(cell => String(cell?.v ?? '').toLowerCase().trim() === 'n');
-      if (hasN) {
-        headerRowIndex = i;
-        break;
-      }
-    }
+    items = rows.map((r) => {
+      // Жестко берем колонки, которые создает гугл форма
+      // c[0] - Время
+      // c[1] - Почта
+      // c[2] - Название
+      // c[3] - Описание
+      // c[4] - Цена
+      // c[5] - Категория
+      // c[6] - Состояние
+      // c[7] - Юзер
 
-    // Если нашли строку с буквами — берем индексы колонок
-    let colMap = { t: 0, n: 2, d: 3, p: 4, c: 5, g: 6, un: 7 }; // Дефолтные (на всякий)
-    
-    if (headerRowIndex !== -1) {
-      colMap = {};
-      rows[headerRowIndex].c.forEach((cell, index) => {
-        const val = String(cell?.v ?? '').toLowerCase().trim();
-        if (['t', 'n', 'd', 'p', 'c', 'g', 'un'].includes(val)) {
-          colMap[val] = index;
-        }
-      });
-    }
-
-    // Берем ВСЕ строки ниже найденной шапки
-    const dataRows = headerRowIndex !== -1 ? rows.slice(headerRowIndex + 1) : rows.slice(2);
-
-    items = dataRows.map((r) => {
-      // Берем данные СТРОГО по найденным индексам
-      const rawDate = r.c?.[colMap.t]?.f || r.c?.[colMap.t]?.v; 
-      const n = String(r.c?.[colMap.n]?.v ?? '').trim(); 
+      const rawDate = r.c?.[0]?.f || r.c?.[0]?.v;
+      const n = String(r.c?.[2]?.v ?? '').trim();
       
-      // Отсеиваем мусор
-      if (!n || n === 'undefined' || n.toLowerCase() === 'n' || n === 'Название товара') return null;
+      // Если названия нет или это шапка — пропускаем
+      if (!n || n === 'undefined' || n.includes('Название')) return null;
 
-      const d = String(r.c?.[colMap.d]?.v ?? '').trim();
-      const rawP = r.c?.[colMap.p]?.v;
-      const c = Number(r.c?.[colMap.c]?.v ?? 0);
-      const s = Number(r.c?.[colMap.g]?.v ?? 0);
+      const d = String(r.c?.[3]?.v ?? '').trim();
+      const rawP = r.c?.[4]?.v;
+      const c = Number(r.c?.[5]?.v ?? 0);
+      const s = Number(r.c?.[6]?.v ?? 0);
+      let rawUn = String(r.c?.[7]?.v ?? '').trim();
       
-      let rawUn = String(r.c?.[colMap.un]?.v ?? '').trim();
       const un = rawUn.replace(/[@\s"']/g, '');
       const p = (rawP !== undefined && rawP !== null && rawP !== '') ? Number(rawP) : null;
 
+      // Время
       let timeText = '';
       if (rawDate) {
         try {
