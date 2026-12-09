@@ -18,38 +18,62 @@ async function loadData() {
     
     const rows = json.table.rows;
 
-    items = rows.map((r) => {
-      // Жестко берем колонки, которые создает гугл форма
-      // c[0] - Время
-      // c[1] - Почта
-      // c[2] - Название
-      // c[3] - Описание
-      // c[4] - Цена
-      // c[5] - Категория
-      // c[6] - Состояние
-      // c[7] - Юзер
-
-      const rawDate = r.c?.[0]?.f || r.c?.[0]?.v;
-      const n = String(r.c?.[2]?.v ?? '').trim();
+    // 1. Ищем строку, где ты написал свои буквы (ищем по 't' и 'n')
+    let headerRowIndex = -1;
+    for (let i = 0; i < rows.length; i++) {
+      const row = rows[i];
+      if (!row || !row.c) continue;
       
-      // Если названия нет или это шапка — пропускаем
-      if (!n || n === 'undefined' || n.includes('Название')) return null;
-
-      const d = String(r.c?.[3]?.v ?? '').trim();
-      const rawP = r.c?.[4]?.v;
-      const c = Number(r.c?.[5]?.v ?? 0);
-      const s = Number(r.c?.[6]?.v ?? 0);
-      let rawUn = String(r.c?.[7]?.v ?? '').trim();
+      const hasN = row.c.some(cell => String(cell?.v ?? '').toLowerCase().trim() === 'n');
+      const hasT = row.c.some(cell => String(cell?.v ?? '').toLowerCase().trim() === 't');
       
-      const un = rawUn.replace(/[@\s"']/g, '');
+      if (hasN && hasT) {
+        headerRowIndex = i;
+        break;
+      }
+    }
+
+    // Если нашли твою строку с буквами, запоминаем, где какая колонка
+    let colMap = { t: 0, n: 1, d: 2, p: 3, c: 4, g: 5, un: 6 }; // на случай, если не найдем
+    
+    if (headerRowIndex !== -1) {
+      colMap = {};
+      rows[headerRowIndex].c.forEach((cell, index) => {
+        const val = String(cell?.v ?? '').toLowerCase().trim();
+        if (['t', 'n', 'd', 'p', 'c', 'g', 'un'].includes(val)) {
+          colMap[val] = index;
+        }
+      });
+    }
+
+    // 2. Берем данные только из строк, которые НИЖЕ твоей строки с буквами
+    const dataRows = headerRowIndex !== -1 ? rows.slice(headerRowIndex + 1) : rows.slice(1);
+
+    items = dataRows.map((r) => {
+      const rawDate = r.c?.[colMap.t]?.f || r.c?.[colMap.t]?.v; 
+      const n = String(r.c?.[colMap.n]?.v ?? '').trim(); 
+      
+      // Если названия нет или там мусор — пропускаем строку
+      if (!n || n === 'undefined' || n === 'Название товара' || n.toLowerCase() === 'n') return null;
+
+      const d = String(r.c?.[colMap.d]?.v ?? '').trim();
+      const rawP = r.c?.[colMap.p]?.v;
+      const c = Number(r.c?.[colMap.c]?.v ?? 0);
+      const s = Number(r.c?.[colMap.g]?.v ?? 0);
+      
+      let rawUn = String(r.c?.[colMap.un]?.v ?? '').trim();
+      const un = rawUn.replace(/[@\s"']/g, ''); // очищаем от @ и пробелов
+      
       const p = (rawP !== undefined && rawP !== null && rawP !== '') ? Number(rawP) : null;
 
-      // Время
+      // 3. Делаем время в формате ЧЧ:ММ
       let timeText = '';
       if (rawDate) {
         try {
           const dObj = new Date(rawDate);
-          if (!isNaN(dObj.getTime())) timeText = dObj.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+          if (!isNaN(dObj.getTime())) {
+            timeText = dObj.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+          }
         } catch(e) {}
       }
 
@@ -174,7 +198,7 @@ document.getElementById('ageNo').onclick = () => {
 };
 
 document.getElementById('publishBtn').onclick = () => {
-  const formUrl = 'https://forms.gle/SXBq8CLQkbe2BHbJA'; 
+  const formUrl = 'https://forms.gle/SXBXq8CLQkbe2BHbJA'; // Твоя ссылка
   if (tg) tg.openLink(formUrl); 
   else window.open(formUrl, '_blank');
 };
