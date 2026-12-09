@@ -118,7 +118,7 @@ body {
 .header { margin-bottom: 12px; }
 .header-inner {
   padding: 16px 20px;
-  display: flex; justify-content: space-between; align-items: center;
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
 }
 
 .header h1 {
@@ -126,6 +126,23 @@ body {
   font-size: 18px; font-weight: 900; letter-spacing: -0.5px;
   color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,0.8);
   word-break: break-all;
+}
+
+.header-buttons {
+  display: flex; gap: 8px; align-items: center; margin-left: auto;
+}
+
+.publish-btn {
+  background: rgba(74, 222, 128, 0.2); 
+  border: 1px solid var(--accent-bright); 
+  color: var(--accent-bright);
+  padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700;
+  cursor: pointer; transition: 0.2s; flex-shrink: 0;
+  box-shadow: 0 0 10px rgba(74, 222, 128, 0.2);
+}
+.publish-btn:hover { 
+  background: rgba(74, 222, 128, 0.4); 
+  box-shadow: 0 0 20px rgba(74, 222, 128, 0.6);
 }
 
 .faq-btn {

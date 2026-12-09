@@ -20,21 +20,22 @@ async function loadData() {
     const rows = json.table.rows;
 
     // Ищем индексы колонок по их названиям
-    let idxN = -1, idxD = -1, idxP = -1, idxC = -1, idxUn = -1, idxS = -1;
+    let idxDate = -1, idxN = -1, idxD = -1, idxP = -1, idxC = -1, idxUn = -1, idxS = -1;
 
     cols.forEach((col, index) => {
       const label = (col.label || '').toLowerCase().trim();
       
-      if (label.includes('название')) idxN = index;
+      if (label.includes('отметка') || label.includes('времени')) idxDate = index;
+      else if (label.includes('название')) idxN = index;
       else if (label.includes('описание')) idxD = index;
       else if (label.includes('цена')) idxP = index;
       else if (label.includes('категория')) idxC = index;
       else if (label.includes('состояние')) idxS = index;
-      // ТЕПЕРЬ ИЩЕМ ЮЗЕРНЕЙМ ПО СЛОВУ "ТВОЙ" ИЛИ "ЮЗ"
       else if (label.includes('твой') || label.includes('юз') || label.includes('telegram')) idxUn = index;
     });
 
-    // Если вдруг не нашли, ставим по умолчанию (индексы с учетом твоих колонок)
+    // Если колонка с датой не найдена, ставим 0
+    if (idxDate === -1) idxDate = 0;
     if (idxN === -1) idxN = 2; 
     if (idxD === -1) idxD = 3; 
     if (idxP === -1) idxP = 4; 
@@ -42,22 +43,34 @@ async function loadData() {
     if (idxS === -1) idxS = 7; 
     if (idxUn === -1) idxUn = 8;
 
+    // Получаем сегодняшнюю дату (начало дня)
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
     items = rows.map((r) => {
+      const dateStr = r.c?.[idxDate]?.f || r.c?.[idxDate]?.v || '';
+      const dateObj = new Date(dateStr);
+      
       const n = String(r.c?.[idxN]?.v ?? '').trim();
       const d = String(r.c?.[idxD]?.v ?? '0').trim();
       const p = Number(r.c?.[idxP]?.v ?? 0);
       const c = Number(r.c?.[idxC]?.v ?? 0);
       const s = Number(r.c?.[idxS]?.v ?? 0);
       
-      // ОЧИСТКА ЮЗЕРНЕЙМА ОТ ВСЕГО ЛИШНЕГО
       let rawUn = String(r.c?.[idxUn]?.v ?? '').trim();
-      // Убираем @, пробелы и кавычки, если они есть
       const un = rawUn.replace(/[@\s"']/g, '');
 
-      return { n, d, p, c, s, un, a: 0 };
+      return { dateObj, n, d, p, c, s, un, a: 0 };
     })
-    // Фильтруем пустые строки и шапки
-    .filter(item => item.n !== '' && item.n.toLowerCase() !== 'n' && !isNaN(item.p) && item.n !== 'undefined');
+    .filter(item => {
+      // 1. Отсеиваем пустые строки и шапки
+      if (item.n === '' || item.n.toLowerCase() === 'n' || isNaN(item.p) || item.n === 'undefined') return false;
+      
+      // 2. Оставляем только сегодняшние (так как в 18:00 скрипт их удаляет физически, эта проверка - просто страховка)
+      if (item.dateObj < today) return false; 
+
+      return true;
+    });
 
     if (items.length === 0) {
       showEmptyState();
@@ -177,6 +190,18 @@ document.getElementById('ageYes').onclick = () => {
 document.getElementById('ageNo').onclick = () => {
   document.getElementById('ageGate').style.display = 'none';
   document.getElementById('ageBlocked').style.display = 'flex';
+};
+
+// ЛОГИКА КНОПКИ "ОПУБЛИКОВАТЬ"
+document.getElementById('publishBtn').onclick = () => {
+  // Твоя ссылка на форму
+  const formUrl = 'https://forms.gle/SXBq8CLQkbe2BHbJA'; 
+  
+  if (tg) {
+    tg.openLink(formUrl); 
+  } else {
+    window.open(formUrl, '_blank');
+  }
 };
 
 const filterBtnMain = document.getElementById('filterBtnMain');
