@@ -1,5 +1,6 @@
 const tg = window.Telegram?.WebApp;
 let items = [];
+let selectedItemIndex = null; // Сюда запоминаем, какую карточку нажали первый раз
 
 const $ = (id) => document.getElementById(id);
 
@@ -21,11 +22,10 @@ async function loadData() {
       const d = String(r.c?.[2]?.v ?? '0');
       const p = Number(r.c?.[3]?.v ?? 0);
       const c = Number(r.c?.[4]?.v ?? 0);
-      const un = String(r.c?.[5]?.v ?? '').replace('@', ''); // Убираем @ на всякий случай
+      const un = String(r.c?.[5]?.v ?? '').replace('@', '');
       const a = Number(r.c?.[6]?.v ?? 0);
       const s = Number(r.c?.[7]?.v ?? 0);
 
-      // Форматируем данные
       const descText = (d === '0' || d === '') ? 'Описание отсутствует' : d;
       const priceText = (p === 0) ? 'Цена не указана' : new Intl.NumberFormat('ru-RU').format(p) + ' ₽';
       
@@ -44,8 +44,8 @@ async function loadData() {
       else if (s === 4) { stateText = 'WW'; stateClass = 'state-ww'; stateCardClass = 'state-ww-card'; }
       else if (s === 5) { stateText = 'BS'; stateClass = 'state-bs'; stateCardClass = 'state-bs-card'; }
 
-      return { i, n, descText, priceText, catName, catClass, un, isAd: a === 1, stateText, stateClass, stateCardClass };
-    }).filter(item => item.n !== ''); // Убираем пустые строки
+      return { id: i, n, descText, priceText, catName, catClass, un, isAd: a === 1, stateText, stateClass, stateCardClass };
+    }).filter(item => item.n !== '');
 
     renderItems();
   } catch (e) {
@@ -62,8 +62,12 @@ function renderItems() {
     return;
   }
 
-  list.innerHTML = items.map(item => `
-    <div class="card ${item.stateCardClass}" onclick="openSeller('${item.un}')">
+  list.innerHTML = items.map((item, index) => {
+    // Если эта карточка была нажата один раз, добавляем класс 'selected'
+    const selectedClass = (selectedItemIndex === index) ? ' selected' : '';
+    
+    return `
+    <div class="card ${item.stateCardClass}${selectedClass}" onclick="handleCardClick(${index})">
       ${item.isAd ? '<div class="ad-badge">Реклама</div>' : ''}
       <div class="card-left">
         <div class="title-row">
@@ -78,7 +82,22 @@ function renderItems() {
         <div class="seller">@${item.un}</div>
       </div>
     </div>
-  `).join('');
+  `}).join('');
+}
+
+// Обработка клика
+function handleCardClick(index) {
+  if (selectedItemIndex === index) {
+    // Второй клик по этой же карточке — открываем чат
+    openSeller(items[index].un);
+    // Сбрасываем выделение после перехода
+    selectedItemIndex = null;
+    renderItems();
+  } else {
+    // Первый клик — выделяем эту карточку
+    selectedItemIndex = index;
+    renderItems();
+  }
 }
 
 // Переход к продавцу
@@ -96,11 +115,10 @@ function openSeller(username) {
 tg?.ready();
 tg?.expand();
 
-// Логика 18+ и FAQ (взята из твоего HTML)
 document.getElementById('ageYes').onclick = () => {
   document.getElementById('ageGate').style.display = 'none';
   document.getElementById('app').style.display = 'block';
-  loadData(); // Загружаем данные только после подтверждения возраста
+  loadData();
 };
 
 document.getElementById('ageNo').onclick = () => {
