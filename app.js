@@ -8,18 +8,18 @@ const $ = (id) => document.getElementById(id);
 
 async function loadData() {
   const list = $('list');
-  list.innerHTML = '<div style="text-align:center; color:#fff; padding:20px;">Загрузка...</div>';
+  list.innerHTML = '<div style="text-align:center; color:#fff; text-shadow: 0 1px 3px rgba(0,0,0,0.8); padding:20px;">Загрузка...</div>';
 
   try {
-    const url = `https://docs.google.com/spreadsheets/d/${CONFIG.SHEET_ID}/gviz/tq?tqx=out:json&sheet=${CONFIG.SHEET_NAME}&t=${Date.now()}`;
-    const res = await fetch(url);
+    // Добавляем случайное число в конец ссылки, чтобы обойти кэш
+    const url = `https://docs.google.com/spreadsheets/d/${CONFIG.SHEET_ID}/gviz/tq?tqx=out:json&sheet=${CONFIG.SHEET_NAME}&t=${Date.now()}&r=${Math.random()}`;
+    const res = await fetch(url, { cache: 'no-store' }); // Принудительно отключаем кэш
     const text = await res.text();
     const json = JSON.parse(text.match(/setResponse\(([\s\S]*)\)/)[1]);
     
     const cols = json.table.cols;
     const rows = json.table.rows;
 
-    // Ищем индексы колонок
     let idxN = -1, idxD = -1, idxP = -1, idxC = -1, idxUn = -1, idxS = -1;
 
     cols.forEach((col, index) => {
@@ -32,26 +32,26 @@ async function loadData() {
       else if (label.includes('твой') || label.includes('юз') || label.includes('telegram')) idxUn = index;
     });
 
-    // Жесткие индексы (если по названиям не нашли - берем по твоему скрину)
-    if (idxN === -1) idxN = 2; // Название
-    if (idxD === -1) idxD = 3; // Описание
-    if (idxP === -1) idxP = 4; // Цена
-    if (idxC === -1) idxC = 5; // Категория
-    if (idxS === -1) idxS = 7; // Состояние
-    if (idxUn === -1) idxUn = 8; // Юзернейм
+    if (idxN === -1) idxN = 2; 
+    if (idxD === -1) idxD = 3; 
+    if (idxP === -1) idxP = 4; 
+    if (idxC === -1) idxC = 5; 
+    if (idxS === -1) idxS = 7; 
+    if (idxUn === -1) idxUn = 8;
 
     items = rows.map((r) => {
       const n = String(r.c?.[idxN]?.v ?? '').trim();
-      const d = String(r.c?.[idxD]?.v ?? '0').trim();
-      const p = Number(r.c?.[idxP]?.v ?? 0);
+      const d = String(r.c?.[idxD]?.v ?? '').trim();
+      const p = r.c?.[idxP]?.v; // Берем значение как есть
       const c = Number(r.c?.[idxC]?.v ?? 0);
       const s = Number(r.c?.[idxS]?.v ?? 0);
       let rawUn = String(r.c?.[idxUn]?.v ?? '').trim();
       const un = rawUn.replace(/[@\s"']/g, '');
+
       return { n, d, p, c, s, un };
     })
-    // ОСТАВЛЯЕМ ТОЛЬКО ТЕ СТРОКИ, ГДЕ ЕСТЬ НАЗВАНИЕ (Остальное - мусор)
-    .filter(item => item.n !== '' && item.n !== 'undefined');
+    // Отсеиваем только пустые строки и шапки. НУЛИ больше не отсеиваем!
+    .filter(item => item.n !== '' && item.n.toLowerCase() !== 'n' && item.n !== 'undefined');
 
     if (items.length === 0) {
       showEmptyState();
@@ -59,18 +59,21 @@ async function loadData() {
     }
 
     const formattedItems = items.map((item, index) => {
-      // Обработка текста
+      // Если описание пустое или '0', пишем "Описание отсутствует"
       const descText = (item.d === '0' || item.d === '') ? 'Описание отсутствует' : item.d;
-      const priceText = (item.p === 0) ? 'Цена не указана' : new Intl.NumberFormat('ru-RU').format(item.p) + ' ₽';
       
-      // Категории
+      // Если цена пустая, '0' или не число, пишем "Цена не указана"
+      const numericPrice = Number(item.p);
+      const priceText = (!item.p || item.p === '0' || item.p === 0 || isNaN(numericPrice)) 
+                        ? 'Цена не указана' 
+                        : new Intl.NumberFormat('ru-RU').format(numericPrice) + ' ₽';
+      
       let catName = 'Другое';
       let catClass = '';
       if (item.c === 1) { catName = 'Подик'; catClass = 'badge-pod'; }
       else if (item.c === 2) { catName = 'Одноразка'; catClass = 'badge-dispo'; }
       else if (item.c === 3) { catName = 'Жижа'; catClass = 'badge-liquid'; }
 
-      // Состояния
       let stateText = '';
       let stateClass = '';
       let stateCardClass = '';
