@@ -6,7 +6,6 @@ let currentCategory = 'all';
 
 const $ = (id) => document.getElementById(id);
 
-// Загрузка данных
 async function loadData() {
   const list = $('list');
   list.innerHTML = '<div style="text-align:center; color:#888; padding:20px;">Загрузка...</div>';
@@ -56,7 +55,6 @@ async function loadData() {
   }
 }
 
-// Фильтрация
 function filterData() {
   if (currentCategory === 'all') {
     filteredItems = items;
@@ -67,7 +65,6 @@ function filterData() {
   renderItems();
 }
 
-// Отрисовка
 function renderItems() {
   const list = $('list');
   if (!filteredItems.length) {
@@ -97,7 +94,6 @@ function renderItems() {
   `}).join('');
 }
 
-// Клик по карточке
 function handleCardClick(index) {
   if (selectedItemIndex === index) {
     openSeller(filteredItems[index].un);
@@ -109,7 +105,6 @@ function handleCardClick(index) {
   }
 }
 
-// Переход к продавцу
 function openSeller(username) {
   if (!username) return;
   const url = `https://t.me/${username}`;
@@ -117,7 +112,6 @@ function openSeller(username) {
   else window.open(url, '_blank');
 }
 
-// Инициализация
 tg?.ready();
 tg?.expand();
 
@@ -132,7 +126,6 @@ document.getElementById('ageNo').onclick = () => {
   document.getElementById('ageBlocked').style.display = 'flex';
 };
 
-// Логика фильтра
 const filterBtnMain = document.getElementById('filterBtnMain');
 const filterDropdown = document.getElementById('filterDropdown');
 const currentFilterName = document.getElementById('currentFilterName');
@@ -161,7 +154,6 @@ document.querySelectorAll('.filter-option').forEach(btn => {
   };
 });
 
-// Логика FAQ
 const faqModal = document.getElementById('faqModal');
 document.getElementById('faqBtn').onclick = () => faqModal.classList.add('open');
 document.getElementById('faqClose').onclick = () => faqModal.classList.remove('open');
