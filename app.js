@@ -1,10 +1,12 @@
 const tg = window.Telegram?.WebApp;
 let items = [];
-let selectedItemIndex = null; // Сюда запоминаем, какую карточку нажали первый раз
+let filteredItems = [];
+let selectedItemIndex = null; 
+let currentCategory = 'all';
 
 const $ = (id) => document.getElementById(id);
 
-// Загрузка данных из Google Sheets
+// Загрузка данных
 async function loadData() {
   const list = $('list');
   list.innerHTML = '<div style="text-align:center; color:#888; padding:20px;">Загрузка...</div>';
@@ -44,26 +46,36 @@ async function loadData() {
       else if (s === 4) { stateText = 'WW'; stateClass = 'state-ww'; stateCardClass = 'state-ww-card'; }
       else if (s === 5) { stateText = 'BS'; stateClass = 'state-bs'; stateCardClass = 'state-bs-card'; }
 
-      return { id: i, n, descText, priceText, catName, catClass, un, isAd: a === 1, stateText, stateClass, stateCardClass };
+      return { id: i, n, descText, priceText, catName, catClass, un, isAd: a === 1, stateText, stateClass, stateCardClass, category: c };
     }).filter(item => item.n !== '');
 
-    renderItems();
+    filterData();
   } catch (e) {
     console.error(e);
     list.innerHTML = '<div style="text-align:center; color:#ff3b30; padding:20px;">Ошибка загрузки</div>';
   }
 }
 
-// Отрисовка карточек
+// Фильтрация
+function filterData() {
+  if (currentCategory === 'all') {
+    filteredItems = items;
+  } else {
+    filteredItems = items.filter(item => item.category === Number(currentCategory));
+  }
+  selectedItemIndex = null;
+  renderItems();
+}
+
+// Отрисовка
 function renderItems() {
   const list = $('list');
-  if (!items.length) {
-    list.innerHTML = '<div style="text-align:center; color:#888; padding:20px;">Объявлений пока нет</div>';
+  if (!filteredItems.length) {
+    list.innerHTML = '<div style="text-align:center; color:#888; padding:20px;">Объявлений нет</div>';
     return;
   }
 
-  list.innerHTML = items.map((item, index) => {
-    // Если эта карточка была нажата один раз, добавляем класс 'selected'
+  list.innerHTML = filteredItems.map((item, index) => {
     const selectedClass = (selectedItemIndex === index) ? ' selected' : '';
     
     return `
@@ -85,16 +97,13 @@ function renderItems() {
   `}).join('');
 }
 
-// Обработка клика
+// Клик по карточке
 function handleCardClick(index) {
   if (selectedItemIndex === index) {
-    // Второй клик по этой же карточке — открываем чат
-    openSeller(items[index].un);
-    // Сбрасываем выделение после перехода
+    openSeller(filteredItems[index].un);
     selectedItemIndex = null;
     renderItems();
   } else {
-    // Первый клик — выделяем эту карточку
     selectedItemIndex = index;
     renderItems();
   }
@@ -104,11 +113,8 @@ function handleCardClick(index) {
 function openSeller(username) {
   if (!username) return;
   const url = `https://t.me/${username}`;
-  if (tg) {
-    tg.openTelegramLink(url);
-  } else {
-    window.open(url, '_blank');
-  }
+  if (tg) tg.openTelegramLink(url);
+  else window.open(url, '_blank');
 }
 
 // Инициализация
@@ -126,6 +132,36 @@ document.getElementById('ageNo').onclick = () => {
   document.getElementById('ageBlocked').style.display = 'flex';
 };
 
+// Логика фильтра
+const filterBtnMain = document.getElementById('filterBtnMain');
+const filterDropdown = document.getElementById('filterDropdown');
+const currentFilterName = document.getElementById('currentFilterName');
+
+filterBtnMain.onclick = (e) => {
+  e.stopPropagation();
+  filterDropdown.classList.toggle('open');
+};
+
+document.addEventListener('click', (e) => {
+  if (!filterBtnMain.contains(e.target) && !filterDropdown.contains(e.target)) {
+    filterDropdown.classList.remove('open');
+  }
+});
+
+document.querySelectorAll('.filter-option').forEach(btn => {
+  btn.onclick = () => {
+    currentCategory = btn.dataset.cat;
+    currentFilterName.textContent = btn.textContent;
+    
+    document.querySelectorAll('.filter-option').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    
+    filterDropdown.classList.remove('open');
+    filterData();
+  };
+});
+
+// Логика FAQ
 const faqModal = document.getElementById('faqModal');
 document.getElementById('faqBtn').onclick = () => faqModal.classList.add('open');
 document.getElementById('faqClose').onclick = () => faqModal.classList.remove('open');

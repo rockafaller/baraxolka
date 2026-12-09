@@ -37,14 +37,22 @@
     <button class="faq-btn" id="faqBtn">ЧаВо</button>
   </header>
 
-  <div class="filters">
-    <button class="filter-btn active">Все</button>
-    <button class="filter-btn">Подики</button>
-    <button class="filter-btn">Одноразки</button>
-    <button class="filter-btn">Жижа</button>
+  <!-- Выпадающий фильтр -->
+  <div class="filter-wrapper">
+    <button class="filter-btn-main" id="filterBtnMain">
+      <span id="currentFilterName">ВСЕ</span>
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+    
+    <div class="filter-dropdown" id="filterDropdown">
+      <button class="filter-option active" data-cat="all">ВСЕ</button>
+      <button class="filter-option" data-cat="1">Подики</button>
+      <button class="filter-option" data-cat="2">Одноразки</button>
+      <button class="filter-option" data-cat="3">Жижа</button>
+    </div>
   </div>
 
-  <!-- Сюда app.js будет вставлять карточки -->
+  <!-- Контейнер для карточек -->
   <div class="list" id="list">
     <div style="text-align:center; color:#888; padding:20px;">Загрузка...</div>
   </div>
