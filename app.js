@@ -16,51 +16,52 @@ async function loadData() {
     const text = await res.text();
     const json = JSON.parse(text.match(/setResponse\(([\s\S]*)\)/)[1]);
     
-    const cols = json.table.cols; // Получаем заголовки колонок
+    const cols = json.table.cols;
     const rows = json.table.rows;
 
-    // Находим индексы нужных колонок (по их названиям в таблице)
-    let idxN = -1, idxD = -1, idxP = -1, idxC = -1, idxUn = -1, idxA = -1, idxS = -1;
-    
+    // Ищем индексы колонок по их названиям (игнорируем регистр и лишние пробелы)
+    let idxN = -1, idxD = -1, idxP = -1, idxC = -1, idxUn = -1, idxS = -1;
+
     cols.forEach((col, index) => {
-      const label = (col.label || '').toLowerCase();
+      const label = (col.label || '').toLowerCase().trim();
+      
       if (label.includes('название')) idxN = index;
       else if (label.includes('описание')) idxD = index;
       else if (label.includes('цена')) idxP = index;
       else if (label.includes('категория')) idxC = index;
       else if (label.includes('состояние')) idxS = index;
-      else if (label.includes('юзернейм') || label.includes('телеграм')) idxUn = index;
+      else if (label.includes('тг') || label.includes('юзер') || label.includes('telegram')) idxUn = index;
     });
 
-    // Если названия колонок не найдены (например, ты их переименовал в i, n, d), 
-    // то используем жесткий порядок по индексам
-    if (idxN === -1) {
-      idxN = 2; idxD = 3; idxP = 4; idxC = 5; idxUn = 8; idxS = 7; idxA = 6; // +3 из-за даты и почты
-    }
+    // Если форма вдруг не нашла колонку (на всякий случай)
+    if (idxN === -1) idxN = 2; 
+    if (idxD === -1) idxD = 3; 
+    if (idxP === -1) idxP = 4; 
+    if (idxC === -1) idxC = 5; 
+    if (idxS === -1) idxS = 7; 
+    if (idxUn === -1) idxUn = 8;
 
     items = rows.map((r) => {
-      // Достаем данные, если ячейка пустая - ставим 0 или пустую строку
       const n = String(r.c?.[idxN]?.v ?? '').trim();
       const d = String(r.c?.[idxD]?.v ?? '0').trim();
       const p = Number(r.c?.[idxP]?.v ?? 0);
       const c = Number(r.c?.[idxC]?.v ?? 0);
-      const un = String(r.c?.[idxUn]?.v ?? '').replace('@', '').trim();
       const s = Number(r.c?.[idxS]?.v ?? 0);
-      const a = 0; // Рекламу пока ставим 0 по умолчанию
+      
+      // Юзернейм очищаем от @ и пробелов
+      let un = String(r.c?.[idxUn]?.v ?? '').trim();
+      un = un.replace('@', '').trim();
 
-      return { n, d, p, c, un, s, a };
+      return { n, d, p, c, s, un, a: 0 };
     })
-    // ЖЕСТКИЙ ФИЛЬТР: Выкидываем строки, где нет названия (пустые строки, шапки, мусор)
-    // А также выкидываем строки, где цена - это не число (если вдруг туда попал текст)
+    // Фильтруем пустые строки и шапки
     .filter(item => item.n !== '' && item.n.toLowerCase() !== 'n' && !isNaN(item.p) && item.n !== 'undefined');
 
-    // Если после фильтрации ничего не осталось, значит таблица пустая
     if (items.length === 0) {
       showEmptyState();
       return;
     }
 
-    // Форматируем данные для отрисовки
     const formattedItems = items.map((item, index) => {
       const descText = (item.d === '0' || item.d === '') ? 'Описание отсутствует' : item.d;
       const priceText = (item.p === 0) ? 'Цена не указана' : new Intl.NumberFormat('ru-RU').format(item.p) + ' ₽';
