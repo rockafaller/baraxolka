@@ -8,7 +8,7 @@ const $ = (id) => document.getElementById(id);
 
 async function loadData() {
   const list = $('list');
-  list.innerHTML = '<div style="text-align:center; color:#a0b0a0; padding:20px;">Загрузка...</div>';
+  list.innerHTML = '<div style="text-align:center; color:#fff; text-shadow: 0 1px 3px rgba(0,0,0,0.8); padding:20px;">Загрузка...</div>';
 
   try {
     const url = `https://docs.google.com/spreadsheets/d/${CONFIG.SHEET_ID}/gviz/tq?tqx=out:json&sheet=${CONFIG.SHEET_NAME}&t=${Date.now()}`;
@@ -68,7 +68,7 @@ function filterData() {
 function renderItems() {
   const list = $('list');
   if (!filteredItems.length) {
-    list.innerHTML = '<div style="text-align:center; color:#a0b0a0; padding:20px;">Объявлений нет</div>';
+    list.innerHTML = '<div style="text-align:center; color:#fff; text-shadow: 0 1px 3px rgba(0,0,0,0.8); padding:20px;">Объявлений нет</div>';
     return;
   }
 

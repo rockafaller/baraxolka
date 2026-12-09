@@ -16,8 +16,9 @@
 
 <!-- ЭКРАН 18+ -->
 <div class="age-gate" id="ageGate">
+  <!-- Контейнер под мемы -->
   <div class="meme-container glass-panel">
-    <img src="meme.png" alt="Meme" onerror="this.style.display='none'">
+    <img src="meme.png" alt="Meme 1" onerror="this.style.display='none'">
   </div>
   <h1 class="age-title">Вам есть 18 лет?</h1>
   <p class="age-sub">Продажа никотинсодержащей продукции лицам младше 18 лет запрещена.</p>
@@ -29,6 +30,10 @@
 
 <!-- ЭКРАН БЛОКИРОВКИ -->
 <div class="age-blocked" id="ageBlocked">
+  <!-- Тот же контейнер, только картинка другая -->
+  <div class="meme-container glass-panel">
+    <img src="meme2.png" alt="Meme 2" onerror="this.style.display='none'">
+  </div>
   <h1 class="blocked-title">ВХОД ЗАПРЕЩЕН</h1>
   <p class="blocked-text">Как исполнится 18, возвращайся, мы будем ждать тебя.</p>
 </div>
@@ -36,7 +41,6 @@
 <!-- ОСНОВНОЙ ИНТЕРФЕЙС -->
 <div class="app-container" id="app">
   
-  <!-- Шапка -->
   <header class="header glass-panel">
     <div class="glass-content header-inner">
       <h1>Unregistered.baraxolka.chelny</h1>
@@ -44,7 +48,6 @@
     </div>
   </header>
 
-  <!-- Фильтр -->
   <div class="filter-wrapper">
     <button class="filter-btn-main glass-panel" id="filterBtnMain">
       <div class="glass-content filter-btn-inner">
@@ -63,9 +66,8 @@
     </div>
   </div>
 
-  <!-- Карточки -->
   <div class="list" id="list">
-    <div style="text-align:center; color:#a0b0c0; padding:20px;">Загрузка...</div>
+    <div style="text-align:center; color:#fff; text-shadow: 0 1px 3px rgba(0,0,0,0.8); padding:20px;">Загрузка...</div>
   </div>
 </div>
 
