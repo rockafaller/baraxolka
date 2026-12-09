@@ -8,50 +8,72 @@ const $ = (id) => document.getElementById(id);
 
 async function loadData() {
   const list = $('list');
-  list.innerHTML = '<div style="text-align:center; color:#fff; text-shadow: 0 1px 3px rgba(0,0,0,0.8); padding:20px;">Загрузка...</div>';
+  list.innerHTML = '<div style="text-align:center; color:#fff; padding:20px;">Загрузка...</div>';
 
   try {
-    // Добавляем случайное число в конец ссылки, чтобы обойти кэш
     const url = `https://docs.google.com/spreadsheets/d/${CONFIG.SHEET_ID}/gviz/tq?tqx=out:json&sheet=${CONFIG.SHEET_NAME}&t=${Date.now()}&r=${Math.random()}`;
-    const res = await fetch(url, { cache: 'no-store' }); // Принудительно отключаем кэш
+    const res = await fetch(url, { cache: 'no-store' });
     const text = await res.text();
     const json = JSON.parse(text.match(/setResponse\(([\s\S]*)\)/)[1]);
     
-    const cols = json.table.cols;
     const rows = json.table.rows;
 
-    let idxN = -1, idxD = -1, idxP = -1, idxC = -1, idxUn = -1, idxS = -1;
+    // Ищем строку, где написаны буквы "t", "n", "d"...
+    let headerRowIndex = -1;
+    for (let i = 0; i < rows.length; i++) {
+      const row = rows[i];
+      if (!row || !row.c) continue;
+      // Проверяем, есть ли в этой строке ячейка с буквой "n" (название)
+      const hasN = row.c.some(cell => String(cell?.v ?? '').toLowerCase().trim() === 'n');
+      if (hasN) {
+        headerRowIndex = i;
+        break;
+      }
+    }
 
-    cols.forEach((col, index) => {
-      const label = (col.label || '').toLowerCase().trim();
-      if (label.includes('название')) idxN = index;
-      else if (label.includes('описание')) idxD = index;
-      else if (label.includes('цена')) idxP = index;
-      else if (label.includes('категория')) idxC = index;
-      else if (label.includes('состояние')) idxS = index;
-      else if (label.includes('твой') || label.includes('юз') || label.includes('telegram')) idxUn = index;
-    });
+    // Если нашли строку с буквами — берем индексы колонок
+    let colMap = { t: 0, n: 2, d: 3, p: 4, c: 5, g: 6, un: 7 }; // Дефолтные (на всякий)
+    
+    if (headerRowIndex !== -1) {
+      colMap = {};
+      rows[headerRowIndex].c.forEach((cell, index) => {
+        const val = String(cell?.v ?? '').toLowerCase().trim();
+        if (['t', 'n', 'd', 'p', 'c', 'g', 'un'].includes(val)) {
+          colMap[val] = index;
+        }
+      });
+    }
 
-    if (idxN === -1) idxN = 2; 
-    if (idxD === -1) idxD = 3; 
-    if (idxP === -1) idxP = 4; 
-    if (idxC === -1) idxC = 5; 
-    if (idxS === -1) idxS = 7; 
-    if (idxUn === -1) idxUn = 8;
+    // Берем ВСЕ строки ниже найденной шапки
+    const dataRows = headerRowIndex !== -1 ? rows.slice(headerRowIndex + 1) : rows.slice(2);
 
-    items = rows.map((r) => {
-      const n = String(r.c?.[idxN]?.v ?? '').trim();
-      const d = String(r.c?.[idxD]?.v ?? '').trim();
-      const p = r.c?.[idxP]?.v; // Берем значение как есть
-      const c = Number(r.c?.[idxC]?.v ?? 0);
-      const s = Number(r.c?.[idxS]?.v ?? 0);
-      let rawUn = String(r.c?.[idxUn]?.v ?? '').trim();
+    items = dataRows.map((r) => {
+      // Берем данные СТРОГО по найденным индексам
+      const rawDate = r.c?.[colMap.t]?.f || r.c?.[colMap.t]?.v; 
+      const n = String(r.c?.[colMap.n]?.v ?? '').trim(); 
+      
+      // Отсеиваем мусор
+      if (!n || n === 'undefined' || n.toLowerCase() === 'n' || n === 'Название товара') return null;
+
+      const d = String(r.c?.[colMap.d]?.v ?? '').trim();
+      const rawP = r.c?.[colMap.p]?.v;
+      const c = Number(r.c?.[colMap.c]?.v ?? 0);
+      const s = Number(r.c?.[colMap.g]?.v ?? 0);
+      
+      let rawUn = String(r.c?.[colMap.un]?.v ?? '').trim();
       const un = rawUn.replace(/[@\s"']/g, '');
+      const p = (rawP !== undefined && rawP !== null && rawP !== '') ? Number(rawP) : null;
 
-      return { n, d, p, c, s, un };
-    })
-    // Отсеиваем только пустые строки и шапки. НУЛИ больше не отсеиваем!
-    .filter(item => item.n !== '' && item.n.toLowerCase() !== 'n' && item.n !== 'undefined');
+      let timeText = '';
+      if (rawDate) {
+        try {
+          const dObj = new Date(rawDate);
+          if (!isNaN(dObj.getTime())) timeText = dObj.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+        } catch(e) {}
+      }
+
+      return { n, d, p, c, s, un, timeText };
+    }).filter(item => item !== null);
 
     if (items.length === 0) {
       showEmptyState();
@@ -59,14 +81,8 @@ async function loadData() {
     }
 
     const formattedItems = items.map((item, index) => {
-      // Если описание пустое или '0', пишем "Описание отсутствует"
       const descText = (item.d === '0' || item.d === '') ? 'Описание отсутствует' : item.d;
-      
-      // Если цена пустая, '0' или не число, пишем "Цена не указана"
-      const numericPrice = Number(item.p);
-      const priceText = (!item.p || item.p === '0' || item.p === 0 || isNaN(numericPrice)) 
-                        ? 'Цена не указана' 
-                        : new Intl.NumberFormat('ru-RU').format(numericPrice) + ' ₽';
+      const priceText = (item.p === null || item.p === 0) ? 'Цена не указана' : new Intl.NumberFormat('ru-RU').format(item.p) + ' ₽';
       
       let catName = 'Другое';
       let catClass = '';
@@ -97,7 +113,6 @@ async function loadData() {
 
 function filterData() {
   if (!window.allItems) return;
-
   if (currentCategory === 'all') {
     filteredItems = window.allItems;
   } else {
@@ -119,7 +134,6 @@ function showEmptyState() {
 
 function renderItems() {
   const list = $('list');
-  
   if (!filteredItems || !filteredItems.length) {
     showEmptyState();
     return;
@@ -127,7 +141,6 @@ function renderItems() {
 
   list.innerHTML = filteredItems.map((item, index) => {
     const selectedClass = (selectedItemIndex === index) ? ' selected' : '';
-    
     return `
     <div class="card glass-panel ${item.stateCardClass}${selectedClass}" onclick="handleCardClick(${index})">
       <div class="card-left glass-content">
@@ -141,6 +154,7 @@ function renderItems() {
       <div class="card-right glass-content">
         <div class="price ${item.priceText === 'Цена не указана' ? 'empty' : ''}">${item.priceText}</div>
         <div class="seller">@${item.un}</div>
+        ${item.timeText ? `<div style="font-size:10px; color:#a0b0a0; margin-top:2px;">${item.timeText}</div>` : ''}
       </div>
     </div>
   `}).join('');
